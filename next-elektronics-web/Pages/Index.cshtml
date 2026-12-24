@@ -1,0 +1,161 @@
+@page
+@inject IOptions<SiteInfo> Site
+@{
+    ViewData["Title"] = "DJI Drone ve Robot Süpürge Teknik Servisi";
+    var devices = new[]
+    {
+        (
+            Route: "dji-drone",
+            Name: "DJI drone",
+            Symptoms: new[]
+            {
+                (Title: "Kumanda bağlanmıyor", Detail: "Bağlantının hiç kurulamadığını mı, yoksa kurulduktan sonra kesildiğini mi gördünüz? Varsa ekrandaki uyarıyı başvuruya yazın."),
+                (Title: "Görüntü titriyor veya kesiliyor", Detail: "Sorunu canlı görüntüde mi, çekim kaydında mı fark ettiğinizi ve ne zaman başladığını belirtin."),
+                (Title: "Gövde veya kol hasarlı", Detail: "Etkilenen bölgeyi tarif edin. Hasarı gösteren bir fotoğrafı başvuruya ekleyebilirsiniz.")
+            }
+        ),
+        (
+            Route: "robot-supurge",
+            Name: "Robot süpürge",
+            Symptoms: new[]
+            {
+                (Title: "Cihaz şarj olmuyor", Detail: "Cihazın şarj istasyonuna ulaşıp ulaşmadığını ve şarj göstergesinde ne gördüğünüzü belirtin."),
+                (Title: "Haritalama yarıda kalıyor", Detail: "Sorunun ilk haritalamada mı, temizlik sırasında mı oluştuğunu ve varsa uygulamadaki uyarıyı yazın."),
+                (Title: "Emiş zayıf veya mop çalışmıyor", Detail: "Sorunun toz toplama, mop hareketi veya su akışıyla ilgili olup olmadığını ve ne zaman başladığını anlatın.")
+            }
+        )
+    };
+}
+<section class="hero" aria-labelledby="hero-title">
+    <div class="hero-copy">
+        <p class="location"><span class="status-dot" aria-hidden="true"></span>@Site.Value.City</p>
+        <h1 id="hero-title">DJI drone <span>teknik servisi</span></h1>
+        <p class="hero-lead">Arıza tespiti, bakım ve onarım. Elden teslim veya kargoyla gönderim.</p>
+        <div class="actions">
+            <a asp-page="/Basvuru" asp-route-tur="dji-drone" class="button lime">Servis Kaydı Oluştur <span aria-hidden="true">↗</span></a>
+            <a asp-page="/Takip" class="button dark-outline hero-track">Servis Takibi</a>
+        </div>
+    </div>
+    <div class="hero-art">
+        <img src="~/images/drone-servis.jpg" asp-append-version="true" width="591" height="565"
+             alt="Çam yeşili stüdyo zemininde kolları açık, metal gövdeli katlanır drone" fetchpriority="high" />
+    </div>
+</section>
+
+<section aria-label="Hizmetler ve teslim" class="feature-grid">
+    <article class="feature sage product-feature">
+        <div>
+            <h2>Robot süpürge servisi</h2>
+            <p>Batarya, emiş, lidar, mop ve elektronik kart onarımı.</p>
+            <a class="text-link" asp-page="/Hizmet" asp-route-tur="robot-supurge">Hizmetleri incele <span aria-hidden="true">→</span></a>
+        </div>
+        <img src="~/images/robot-supurge-servis.jpg" asp-append-version="true" width="900" height="860" alt="" decoding="async" />
+    </article>
+    <article class="feature sand delivery-feature">
+        <div>
+            <h2>Elden teslim ve kargo</h2>
+            <p>@Site.Value.City servis noktası ve kargo süreci.</p>
+            <a class="text-link" asp-page="/Iletisim" asp-fragment="teslim">Teslim bilgilerini aç <span aria-hidden="true">→</span></a>
+        </div>
+        <span class="delivery-mark" aria-hidden="true"><i></i></span>
+    </article>
+</section>
+
+<section class="section symptom-guide" id="belirti-rehberi" aria-labelledby="guide-title" data-symptom-guide>
+    <div class="guide-intro">
+        <h2 id="guide-title">Cihazınızda hangi sorun var?</h2>
+        <p>Cihazınızı seçip karşılaştığınız belirtiyi açın. Başvurunuza hangi bilgileri ekleyebileceğinizi görün.</p>
+        <div class="guide-tabs" data-guide-tabs>
+            @foreach (var device in devices)
+            {
+                <a id="secim-@device.Route" href="#belirti-@device.Route">@device.Name</a>
+            }
+        </div>
+    </div>
+    <div class="guide-results">
+        @foreach (var device in devices)
+        {
+            <section class="guide-panel" id="belirti-@device.Route" aria-labelledby="baslik-@device.Route" data-guide-panel>
+                <h3 id="baslik-@device.Route">@device.Name belirtileri</h3>
+                <div class="guide-symptoms">
+                    @for (var i = 0; i < device.Symptoms.Length; i++)
+                    {
+                        var symptom = device.Symptoms[i];
+                        <details name="belirtiler-@device.Route" open="@(i == 0)">
+                            <summary>@symptom.Title</summary>
+                            <p>@symptom.Detail</p>
+                        </details>
+                    }
+                </div>
+                <div class="guide-links">
+                    <a class="text-link" asp-page="/Hizmet" asp-route-tur="@device.Route" asp-fragment="servis-kapsami">
+                        Hizmet kapsamını incele <span aria-hidden="true">→</span>
+                    </a>
+                    @if (device.Route == "dji-drone")
+                    {
+                        <a class="text-link" asp-page="/Hizmet" asp-route-tur="dji-drone" asp-fragment="dji-model-bul">
+                            DJI modelini bul <span aria-hidden="true">→</span>
+                        </a>
+                    }
+                </div>
+            </section>
+        }
+    </div>
+</section>
+
+<section class="section section-line" id="servis-sureci" aria-labelledby="process-title">
+    <div class="section-heading">
+        <h2 id="process-title">Servis süreci</h2>
+        <a class="text-link" asp-page="/Hizmet" asp-route-tur="dji-drone">DJI drone hizmetlerini incele <span aria-hidden="true">→</span></a>
+    </div>
+    <ol class="process-grid">
+        <li><h3>Başvuru ve teslim</h3><p>Cihazın modelini, arızayı ve teslim yöntemini bildirin. Ekibimiz teslim adımlarını paylaşır.</p></li>
+        <li><h3>Arıza tespiti ve teklif</h3><p>Cihaz teslim alındığında arıza incelenir. Onarım başlamadan önce teklif ve onay için sizinle iletişime geçilir.</p></li>
+        <li><h3>Onarım ve iade</h3><p>Cihazın hazır olduğunu takip ekranından görebilir, seçtiğiniz yöntemle teslim alabilirsiniz.</p></li>
+    </ol>
+</section>
+
+<section class="section faq section-line" id="sik-sorulanlar" aria-labelledby="faq-title">
+    <h2 id="faq-title">Sık sorulanlar</h2>
+    <div class="faq-items">
+        <details>
+            <summary>Cihazımı kargoya ne zaman verebilirim?</summary>
+            @if (Site.Value.DhlCargoCode is not null)
+            {
+                <p>Başvurunuzu tamamladıktan sonra DHL Kargo gönderim kodunu şubeye verebilirsiniz. Başka bir firma kullanıyorsanız teslim bilgilerini <a asp-page="/Iletisim" asp-fragment="teslim">iletişim sayfasından</a> kontrol edin. Gönderimden sonra fişteki takip numarasını kişisel servis takip ekranına ekleyin.</p>
+            }
+            else
+            {
+                <p>Başvuru sonrasında ekip telefon veya WhatsApp üzerinden gönderim bilgilerini paylaşır. Cihazı kargoya verdikten sonra firma ve takip numarasını kişisel bağlantınızdan kaydedebilirsiniz.</p>
+            }
+        </details>
+        <details>
+            <summary>Onarım ücretini ne zaman öğrenirim?</summary>
+            <p>Cihaz incelendikten sonra ekip teklif için sizinle iletişime geçer. Onay gereken işlerde onarım, onayınızdan sonra başlar.</p>
+        </details>
+        <details>
+            <summary>Servis durumumu nasıl öğrenebilirim?</summary>
+            <p>Başvurunun sonunda oluşturulan kişisel bağlantıyı açın veya bağlantıyı <a asp-page="/Takip">Servis Takibi</a> ekranına yapıştırın.</p>
+        </details>
+        <details>
+            <summary>Başvuru yapmak için üye olmam gerekiyor mu?</summary>
+            <p>Başvurunuzu hesap açmadan gönderebilirsiniz. İşlem tamamlandığında başvuru numaranız ve kişisel takip bağlantınız ekranda görünür.</p>
+        </details>
+        <details>
+            <summary>Arızanın fotoğrafını eklemek zorunlu mu?</summary>
+            <p>Fotoğraf isteğe bağlıdır. Görünen bir hasar varsa başvurunuza en fazla 2 MB boyutunda bir JPEG veya PNG fotoğrafı ekleyebilirsiniz.</p>
+        </details>
+        <details>
+            <summary>Takip bağlantımı kaybedersem ne yapabilirim?</summary>
+            <p><a asp-page="/Iletisim">İletişim ve Teslim</a> sayfasından servis ekibine ulaşın. Başvuru numaranız elinizdeyse görüşmede paylaşabilirsiniz.</p>
+        </details>
+    </div>
+</section>
+
+<section class="section follow-callout pine" aria-labelledby="follow-title">
+    <div>
+        <h2 id="follow-title">Başvurunuz zaten var mı?</h2>
+        <p>Kişisel bağlantınızla cihazınızın hangi aşamada olduğunu ve kargo bilgilerini görüntüleyin.</p>
+    </div>
+    <a class="button lime" asp-page="/Takip">Servis Takibini Aç <span aria-hidden="true">↗</span></a>
+</section>

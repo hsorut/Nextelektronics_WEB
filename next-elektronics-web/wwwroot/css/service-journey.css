@@ -1,0 +1,101 @@
+.service-journey {
+    --journey-line: #577165;
+    padding: clamp(22px, 4.5vw, 61px);
+    border-radius: clamp(18px, 2vw, 27px);
+    scroll-margin-top: 24px;
+    background: linear-gradient(135deg, #1e3d30, var(--pine) 60%);
+}
+
+.journey-heading h2 {
+    font-size: clamp(1.8rem, 3.8vw, 3.35rem);
+}
+
+.journey-heading p {
+    max-width: 52ch;
+    margin-top: 10px;
+}
+
+.journey-steps {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(15px, 2.3vw, 34px);
+    margin: clamp(23px, 3.4vw, 47px) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.journey-step {
+    position: relative;
+    min-width: 0;
+}
+
+.journey-step:not(:last-child)::before {
+    position: absolute;
+    top: 20px;
+    left: 55px;
+    right: -10px;
+    height: 1px;
+    background: var(--journey-line);
+    content: "";
+}
+
+.journey-marker {
+    display: grid;
+    place-items: center;
+    width: 43px;
+    height: 41px;
+    margin-bottom: 16px;
+    border: 1px solid var(--journey-line);
+    border-radius: 10px;
+    background: #324b35;
+    color: var(--lime);
+    font-size: .92rem;
+    font-weight: 730;
+    font-variant-numeric: tabular-nums;
+}
+
+.journey-step h3 {
+    font-size: clamp(1.06rem, 1.5vw, 1.32rem);
+}
+
+.journey-step p {
+    max-width: 35ch;
+    margin-top: 8px;
+    font-size: .95rem;
+}
+
+.journey-actions {
+    margin-top: clamp(24px, 3.3vw, 43px);
+    padding-top: clamp(16px, 2vw, 25px);
+    border-top: 1px solid var(--journey-line);
+}
+
+@media (min-width: 561px) and (max-width: 900px) {
+    .journey-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .journey-step:nth-child(2)::before { display: none; }
+}
+
+@media (max-width: 560px) {
+    .journey-steps { grid-template-columns: minmax(0, 1fr); }
+
+    .journey-step {
+        display: grid;
+        grid-template-columns: 43px minmax(0, 1fr);
+        column-gap: 13px;
+        align-items: start;
+    }
+
+    .journey-step:not(:last-child)::before {
+        top: 50px;
+        right: auto;
+        bottom: -6px;
+        left: 21px;
+        width: 1px;
+        height: auto;
+    }
+
+    .journey-marker { grid-row: span 2; margin-bottom: 0; }
+    .journey-step h3 { padding-top: 2px; }
+    .journey-step p { margin-top: 5px; }
+    .journey-actions .button { flex: 1 0 auto; }
+}

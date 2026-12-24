@@ -1,0 +1,85 @@
+.contact-hero .contact-person {
+    margin-block: 0 18px;
+    font-size: 1rem;
+}
+
+.delivery-guide {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(14px, 2vw, 24px);
+}
+
+.delivery-guide-card {
+    padding: clamp(21px, 3.5vw, 48px);
+    border-radius: var(--radius);
+    scroll-margin-top: 24px;
+}
+
+.delivery-checklist {
+    display: grid;
+    gap: 16px;
+    margin: 22px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.delivery-checklist li {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+}
+
+.delivery-check {
+    display: grid;
+    width: 29px;
+    height: 29px;
+    flex: 0 0 29px;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--sage);
+    color: var(--forest);
+    font-size: 0.85rem;
+    font-weight: 750;
+}
+
+.delivery-checklist h3 {
+    margin: 4px 0 6px;
+    font-size: 1.05rem;
+}
+
+.delivery-directions {
+    display: grid;
+    gap: 18px;
+    margin: 22px 0;
+}
+
+.delivery-directions div {
+    padding-top: 15px;
+    border-top: 1px solid rgb(203 212 198 / 32%);
+}
+
+.delivery-directions dt {
+    margin-bottom: 5px;
+    color: var(--lime);
+    font-size: 1.04rem;
+    font-weight: 680;
+}
+
+.delivery-directions dd {
+    color: var(--sage);
+    font-weight: 400;
+}
+
+.delivery-directions dd strong {
+    font-weight: 620;
+}
+
+.delivery-parcels .text-link {
+    color: var(--lime);
+}
+
+@media (max-width: 760px) {
+    .delivery-guide {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

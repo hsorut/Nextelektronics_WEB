@@ -1,0 +1,210 @@
+@page "/servis-takibi"
+@model TakipModel
+@inject IOptions<SiteInfo> Site
+@{
+    ViewData["Title"] = "Servis Takibi";
+    bool Invalid(string field) => ViewData.ModelState.TryGetValue(field, out var entry) && entry.Errors.Count > 0;
+}
+
+<div class="portal-page">
+    <nav class="breadcrumbs" aria-label="Sayfa yolu">
+        <a asp-page="/Index">Ana sayfa</a><span aria-hidden="true">/</span><span aria-current="page">Servis takibi</span>
+    </nav>
+    <header class="portal-heading">
+        <h1>Servis takibi</h1>
+        @if (Model.Snapshot is null)
+        {
+            <p>Başvurunuzun sonunda verilen kişisel bağlantıyla güncel durumu görüntüleyin.</p>
+        }
+    </header>
+
+    @if (Model.Snapshot is { } item && Model.Status is { } status)
+    {
+        <article class="panel portal-panel portal-tracking-result" data-published-token="@Model.Token">
+            <div class="portal-current-status @(status.Phase == 0 ? "portal-status-cancelled" : "")">
+                <p class="portal-status-label">Güncel durum</p>
+                <h2>@status.Title</h2>
+                <p>@status.Detail</p>
+                @if (item.EstimatedReady is { } ready && status.Phase is 2 or 3)
+                {
+                    <p><strong>Tahmini teslim</strong> · <time datetime="@ready.ToString("yyyy-MM-dd")">@ready.ToString("dd.MM.yyyy")</time></p>
+                }
+                @if (status.Phase == 0)
+                {
+                    <a asp-page="/Iletisim" class="text-link">Servis ekibine ulaşın <span aria-hidden="true">→</span></a>
+                }
+            </div>
+            <dl class="portal-tracking-meta">
+                <div><dt>Başvuru numarası</dt><dd>@item.Reference</dd></div>
+                <div><dt>Cihaz</dt><dd>@item.Brand @item.Model</dd></div>
+                <div>
+                    <dt>Son güncelleme</dt>
+                    <dd><time datetime="@(DateTime.SpecifyKind(item.UpdatedUtc, DateTimeKind.Utc).ToString("O"))">@Model.UpdatedLocal</time></dd>
+                </div>
+            </dl>
+
+            @if (status.Phase > 0)
+            {
+                var steps = new[] { "Başvuru", "Cihaz kabulü", "Servis işlemi", "Teslim" };
+                <ol class="portal-timeline" aria-label="Servis aşamaları">
+                    @for (var index = 0; index < steps.Length; index++)
+                    {
+                        var phase = index + 1;
+                        var stepClass = phase == status.Phase ? "current" : phase < status.Phase ? "complete" : "";
+                        <li class="@stepClass" aria-current="@(phase == status.Phase ? "step" : null)">
+                            <span aria-hidden="true">@(phase < status.Phase ? "✓" : "")</span>
+                            @steps[index]
+                        </li>
+                    }
+                </ol>
+            }
+            <div asp-validation-summary="ModelOnly" class="validation" role="alert"></div>
+
+            @if (Model.ShowDhlCode && Site.Value.DhlCargoCode is { } dhlCode)
+            {
+                <partial name="_DhlCargoNumber" model="@dhlCode" />
+            }
+
+            @if (item.CanEditIncoming)
+            {
+                <section class="portal-tracking-shipping" aria-labelledby="incoming-title">
+                    <h3 id="incoming-title">Servise gönderim bilgisi</h3>
+                    <p class="help">Kargo firmanızı seçin. Gönderimden sonra firmanın verdiği takip numarasını da kaydedebilirsiniz.</p>
+                    @if (Model.CargoNotice is { } cargoNotice)
+                    {
+                        <p class="portal-cargo-notice" role="status">@cargoNotice</p>
+                    }
+                    <form asp-page="/Takip" asp-page-handler="Incoming" method="post">
+                        <input type="hidden" name="Link" value="@Model.Token" />
+                        <input type="hidden" name="CargoVersion" value="@item.CargoVersion" />
+                        <div class="field-grid" data-carrier-fields>
+                            @if (Site.Value.DhlCargoCode is not null)
+                            {
+                                <fieldset class="full-width portal-carrier-choice">
+                                    <legend>Kargo firması</legend>
+                                    <div class="method-grid portal-methods">
+                                        <label for="tracking-dhl">
+                                            <input asp-for="UseDhl" type="radio" id="tracking-dhl" value="true" data-dhl-carrier />
+                                            <span>
+                                                <strong>DHL Kargo</strong>
+                                                @if (!Model.ShowDhlCode)
+                                                {
+                                                    <small>Gönderim kodu kaydettikten sonra gösterilir.</small>
+                                                }
+                                            </span>
+                                        </label>
+                                        <label for="tracking-other-carrier">
+                                            <input asp-for="UseDhl" type="radio" id="tracking-other-carrier" value="false" />
+                                            <span><strong>Başka kargo firması</strong><small>Firma adını elle girin.</small></span>
+                                        </label>
+                                    </div>
+                                    <span asp-validation-for="UseDhl" class="validation"></span>
+                                </fieldset>
+                            }
+                            <div class="field" data-manual-carrier>
+                                <label asp-for="InboundCarrier">Kargo firması</label>
+                                <input asp-for="InboundCarrier" maxlength="80"
+                                       aria-invalid="@(Invalid(nameof(Model.InboundCarrier)) ? "true" : null)" aria-describedby="incoming-carrier-error" />
+                                <span asp-validation-for="InboundCarrier" class="validation" id="incoming-carrier-error"></span>
+                            </div>
+                            <div class="field portal-shipment-tracking">
+                                <label asp-for="InboundTracking">Kargo takip numarası <span class="optional">(isteğe bağlı)</span></label>
+                                <input asp-for="InboundTracking" maxlength="100" spellcheck="false"
+                                       aria-invalid="@(Invalid(nameof(Model.InboundTracking)) ? "true" : null)" aria-describedby="incoming-tracking-error" />
+                                <span asp-validation-for="InboundTracking" class="validation" id="incoming-tracking-error"></span>
+                                @if (item.Incoming?.TrackingNumber is not null)
+                                {
+                                    <button type="button" class="text-link portal-copy-inline" data-copy-target="InboundTracking"
+                                            data-copy-feedback="incoming-copy-feedback" hidden>Takip Numarasını Kopyala</button>
+                                    <p id="incoming-copy-feedback" class="help" role="status"></p>
+                                }
+                            </div>
+                        </div>
+                        <button class="button primary" type="submit">Gönderi Bilgilerini Kaydet</button>
+                    </form>
+                </section>
+            }
+            else if (item.Incoming is not null || item.Outgoing is not null)
+            {
+                var parcels = new[] {
+                    (Id: "incoming", Title: "Servise gönderim", Shipment: item.Incoming),
+                    (Id: "outgoing", Title: "Size dönüş kargosu", Shipment: item.Outgoing)
+                };
+                <section class="portal-tracking-shipping" aria-label="Kargo bilgileri">
+                    <div class="field-grid">
+                        @foreach (var parcel in parcels)
+                        {
+                            if (parcel.Shipment is not { } shipment) continue;
+                            var numberId = $"tracking-{parcel.Id}";
+                            var feedbackId = $"tracking-{parcel.Id}-feedback";
+                            <article class="portal-parcel">
+                                <h3>@parcel.Title</h3>
+                                <dl>
+                                    <dt>Kargo firması</dt>
+                                    <dd>@shipment.Carrier</dd>
+                                    @if (shipment.TrackingNumber is { } number)
+                                    {
+                                        <dt>Kargo takip numarası</dt>
+                                        <dd id="@numberId" class="portal-tracking-number">@number</dd>
+                                    }
+                                    @if (shipment.SentDate is { } sentDate)
+                                    {
+                                        <dt>Gönderim tarihi</dt>
+                                        <dd>@sentDate.ToString("dd.MM.yyyy")</dd>
+                                    }
+                                    @if (shipment.DeliveredDate is { } deliveredDate)
+                                    {
+                                        <dt>Teslim tarihi</dt>
+                                        <dd>@deliveredDate.ToString("dd.MM.yyyy")</dd>
+                                    }
+                                </dl>
+                                @if (shipment.TrackingNumber is not null)
+                                {
+                                    <button type="button" class="text-link portal-copy-inline" data-copy-target="@numberId"
+                                            data-copy-feedback="@feedbackId" hidden>Takip Numarasını Kopyala</button>
+                                    <p id="@feedbackId" class="help" role="status"></p>
+                                }
+                            </article>
+                        }
+                    </div>
+                </section>
+            }
+
+            <div class="actions portal-actions">
+                <form asp-page="/Takip" method="post">
+                    <input type="hidden" name="Link" value="@Model.Token" />
+                    <button class="button outline" type="submit">Durumu Yenile</button>
+                </form>
+                @if (Site.Value.WhatsAppLink is { } chat)
+                {
+                    var message = Uri.EscapeDataString($"Merhaba, {item.Reference} numaralı başvurum hakkında bilgi almak istiyorum.");
+                    <a class="button primary" href="@(chat + "?text=" + message)" target="_blank" rel="noopener noreferrer">WhatsApp ile sor</a>
+                }
+                <a class="text-link" asp-page="/Takip">Başka başvuruyu takip et</a>
+            </div>
+        </article>
+    }
+    else
+    {
+        <div class="portal-layout portal-tracking-layout">
+            <form asp-page="/Takip" method="post" class="panel portal-panel portal-tracking-form"
+                  data-tracking-form="@(!ViewContext.ModelState.IsValid ? "manual" : "auto")">
+                <div class="field">
+                    <label asp-for="Link">Kişisel takip bağlantısı</label>
+                    <input asp-for="Link" type="text" required maxlength="600" autocapitalize="none" spellcheck="false"
+                           autocomplete="off" placeholder="Takip bağlantınızı yapıştırın"
+                           aria-invalid="@(Invalid(nameof(Model.Link)) ? "true" : null)" aria-describedby="link-error" />
+                    <span asp-validation-for="Link" class="validation" id="link-error"></span>
+                </div>
+                <button class="button primary" type="submit">Durumu Görüntüle <span aria-hidden="true">→</span></button>
+            </form>
+            <aside class="portal-aside">
+                <section class="portal-aside-panel portal-aside-sand">
+                    <h2>Bağlantıyı bulamıyor musunuz?</h2>
+                    <p>Başvuru numaranızla <a asp-page="/Iletisim" class="text-link">servis ekibine ulaşın</a>.</p>
+                </section>
+                <a asp-page="/Basvuru" class="text-link">Yeni servis kaydı oluştur <span aria-hidden="true">→</span></a>
+            </aside>
+        </div>
+    }
+</div>

@@ -1,0 +1,36 @@
+@model string
+
+<section class="section service-journey pine" id="servis-adimlari" aria-labelledby="service-journey-title">
+    <div class="journey-heading">
+        <h2 id="service-journey-title">Başvurudan teslimata</h2>
+        <p>Elden teslim ve kargo seçenekleriyle servis sürecinin nasıl ilerlediğini görün.</p>
+    </div>
+
+    <ol class="journey-steps" role="list">
+        <li class="journey-step">
+            <span class="journey-marker" aria-hidden="true">01</span>
+            <h3>Başvuru ve teslim seçimi</h3>
+            <p>Başvuruda cihaz modelini ve yaşadığınız sorunu anlatın. Cihazı elden teslim etmeyi veya kargoyla göndermeyi seçin.</p>
+        </li>
+        <li class="journey-step">
+            <span class="journey-marker" aria-hidden="true">02</span>
+            <h3>İnceleme ve teklif</h3>
+            <p>Cihaz teslim alındığında servis ekibi arızayı inceler. İncelemenin ardından teklif için sizinle iletişime geçer.</p>
+        </li>
+        <li class="journey-step">
+            <span class="journey-marker" aria-hidden="true">03</span>
+            <h3>Onarım ve takip</h3>
+            <p>Onay gereken işlemler onayınızdan sonra başlar. Başvuru sırasında aldığınız kişisel bağlantıdan cihazın durumunu takip edebilirsiniz.</p>
+        </li>
+        <li class="journey-step">
+            <span class="journey-marker" aria-hidden="true">04</span>
+            <h3>Teslim veya dönüş kargosu</h3>
+            <p>Cihaz hazır olduğunda teslim durumunu aynı bağlantıda görebilirsiniz. Kargoyla geri gönderilirse firma ve takip numarası burada görünür.</p>
+        </li>
+    </ol>
+
+    <div class="actions journey-actions">
+        <a class="button lime" asp-page="/Basvuru" asp-route-tur="@Model">Servis Kaydı Oluştur <span aria-hidden="true">↗</span></a>
+        <a class="button dark-outline" asp-page="/Takip">Servis Takibini Aç</a>
+    </div>
+</section>

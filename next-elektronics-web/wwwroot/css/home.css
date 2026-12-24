@@ -1,0 +1,109 @@
+.symptom-guide {
+    display: grid;
+    grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
+    align-items: start;
+    gap: clamp(23px, 5vw, 75px);
+    padding: clamp(20px, 4vw, 59px);
+    border: 1px solid #d8e2d3;
+    border-radius: 23px;
+    background: #edf2e7;
+}
+
+.guide-intro > p {
+    max-width: 35ch;
+    margin-top: 11px;
+    font-size: clamp(1rem, 1.35vw, 1.13rem);
+}
+
+.guide-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: clamp(16px, 2.4vw, 26px);
+}
+
+.guide-tabs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 7px 13px;
+    border: 1px solid #a6b7a5;
+    border-radius: 999px;
+    background: var(--white);
+    color: var(--forest);
+    font-size: .91rem;
+    font-weight: 680;
+    text-decoration: none;
+}
+
+.guide-tabs a:hover {
+    border-color: var(--forest);
+    background: var(--sage);
+}
+
+.guide-tabs a[aria-selected="true"] {
+    border-color: var(--forest);
+    background: var(--forest);
+    color: var(--paper);
+}
+
+.guide-results { display: grid; gap: 13px; }
+
+.guide-panel {
+    min-width: 0;
+    padding: clamp(15px, 2.65vw, 32px);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--white);
+}
+
+.guide-panel h3 { font-size: clamp(1.16rem, 1.8vw, 1.46rem); }
+.guide-symptoms { margin-block: 12px 15px; }
+.guide-symptoms details { border-block-end: 1px solid #dce3d8; }
+
+.guide-symptoms summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-block: 11px;
+    min-height: 44px;
+    color: var(--ink);
+    font-weight: 650;
+    list-style: none;
+}
+
+.guide-symptoms summary::-webkit-details-marker { display: none; }
+
+.guide-symptoms summary::after {
+    flex: 0 0 23px;
+    align-content: center;
+    height: 23px;
+    border-radius: 50%;
+    background: var(--sage);
+    color: var(--forest);
+    text-align: center;
+    line-height: 1;
+    content: "+";
+}
+
+.guide-symptoms details[open] summary::after { content: "−"; }
+.guide-symptoms details p { max-width: 58ch; margin-block-end: 13px; }
+.guide-links { display: flex; flex-wrap: wrap; gap: 7px 21px; }
+
+.follow-callout {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px 32px;
+    padding: clamp(23px, 4vw, 55px);
+    border-radius: 23px;
+}
+
+.follow-callout p { max-width: 54ch; margin-top: 10px; }
+.follow-callout .button { flex: 0 0 auto; }
+
+@media (max-width: 760px) {
+    .symptom-guide { grid-template-columns: 1fr; }
+    .follow-callout { align-items: flex-start; flex-direction: column; }
+}

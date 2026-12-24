@@ -1,0 +1,52 @@
+@inject IOptions<SiteInfo> Site
+@{ var info = Site.Value; }
+
+<footer class="site-footer site-footer-directory">
+    <div class="shell footer-directory">
+        <div class="footer-brand">
+            <a asp-page="/Index" class="wordmark" aria-label="@info.BusinessName ana sayfa">@info.BusinessName<span aria-hidden="true"></span></a>
+            <p>DJI drone ve robot süpürge teknik servisi.</p>
+            <p class="footer-city">@info.City</p>
+            @if (info.PhoneLink is { } phone)
+            {
+                <a class="footer-contact-link" href="@phone">@info.Phone</a>
+            }
+            @if (info.WhatsAppLink is { } whatsapp)
+            {
+                <a class="footer-contact-link" href="@whatsapp">WhatsApp</a>
+            }
+        </div>
+
+        <nav class="footer-nav" aria-label="Alt menü">
+            <div class="footer-link-group">
+                <h2>Hizmetler</h2>
+                <ul>
+                    <li><a asp-page="/Hizmet" asp-route-tur="dji-drone">DJI drone servisi</a></li>
+                    <li><a asp-page="/Hizmet" asp-route-tur="robot-supurge">Robot süpürge servisi</a></li>
+                    <li><a asp-page="/Index" asp-fragment="belirti-rehberi">Belirti rehberi</a></li>
+                </ul>
+            </div>
+            <div class="footer-link-group">
+                <h2>Servis işlemleri</h2>
+                <ul>
+                    <li><a asp-page="/Basvuru">Servis kaydı oluştur</a></li>
+                    <li><a asp-page="/Takip">Servis takibi</a></li>
+                    <li><a asp-page="/Index" asp-fragment="servis-sureci">Servis süreci</a></li>
+                </ul>
+            </div>
+            <div class="footer-link-group footer-guide-links">
+                <h2>Teslim ve yardım</h2>
+                <ul>
+                    <li><a asp-page="/Iletisim" asp-fragment="teslim">Teslim seçenekleri</a></li>
+                    <li><a asp-page="/Iletisim" asp-fragment="kargo-takibi">Geliş ve dönüş kargosu</a></li>
+                    <li><a asp-page="/Index" asp-fragment="sik-sorulanlar">Sık sorulanlar</a></li>
+                    <li><a asp-page="/Iletisim">İletişim</a></li>
+                    @if (info.DirectionsLink is not null || info.MapEmbedLink is not null)
+                    {
+                        <li><a asp-page="/Iletisim" asp-fragment="konum">Servis konumu</a></li>
+                    }
+                </ul>
+            </div>
+        </nav>
+    </div>
+</footer>

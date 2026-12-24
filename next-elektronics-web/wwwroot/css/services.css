@@ -1,0 +1,159 @@
+#servis-kapsami,
+#basvuru-hazirligi {
+    scroll-margin-top: clamp(18px, 4vw, 52px);
+}
+
+.service-section-menu {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px clamp(12px, 2.4vw, 30px);
+    margin-top: 15px;
+    padding: 5px clamp(13px, 2vw, 25px);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: var(--white);
+}
+
+.service-section-menu a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--forest);
+    font-size: .92rem;
+    font-weight: 660;
+    text-decoration: none;
+}
+
+.service-section-menu a:hover { text-decoration: underline; }
+.service-section-menu + .section { margin-top: clamp(26px, 4.3vw, 57px); }
+
+.service-scope-showcase {
+    display: grid;
+    grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
+    align-items: stretch;
+    gap: clamp(16px, 3vw, 39px);
+    margin-top: 18px;
+}
+
+.service-bench {
+    position: relative;
+    min-width: 0;
+    min-height: 310px;
+    margin: 0;
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: var(--sage);
+}
+
+.service-bench img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.service-bench figcaption {
+    position: absolute;
+    bottom: 13px;
+    left: 13px;
+    padding: 4px 9px;
+    border-radius: 8px;
+    background: var(--white);
+    color: var(--muted);
+    font-size: .8rem;
+}
+
+.service-scope-showcase .repair-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    margin: 0;
+    padding-inline: clamp(14px, 2.4vw, 28px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--white);
+}
+
+.service-scope-showcase .repair-card {
+    padding: 13px 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+}
+
+.service-scope-showcase .repair-card + .repair-card { border-top: 1px solid var(--border); }
+.service-scope-showcase .repair-card h3 { font-size: 1.1rem; }
+.service-scope-showcase .repair-card p { margin-top: 4px; }
+
+.service-preparation {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    align-items: start;
+    gap: clamp(22px, 6vw, 88px);
+}
+
+.service-preparation-copy > p {
+    max-width: 52ch;
+    margin-top: 10px;
+}
+
+.service-preparation-list {
+    display: grid;
+    gap: 17px;
+    margin: 24px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.service-preparation-list li {
+    position: relative;
+    padding-left: 25px;
+}
+
+.service-preparation-list li::before {
+    position: absolute;
+    top: 7px;
+    left: 0;
+    width: 9px;
+    height: 9px;
+    border: 2px solid var(--forest);
+    border-radius: 50%;
+    background: var(--sage);
+    content: "";
+}
+
+.service-preparation-list h3 {
+    margin-bottom: 5px;
+    font-size: 1.06rem;
+}
+
+.service-report-example {
+    padding: clamp(20px, 3.4vw, 42px);
+    border-radius: var(--radius);
+    background: var(--sage);
+}
+
+.service-report-example h3 {
+    font-size: clamp(1.15rem, 2vw, 1.5rem);
+}
+
+.service-report-example blockquote {
+    margin: 17px 0;
+    padding: 3px 0 3px 15px;
+    border-left: 3px solid var(--forest);
+    color: var(--ink);
+    font-weight: 550;
+}
+
+.service-report-example .button {
+    margin-top: 20px;
+}
+
+@media (max-width: 760px) {
+    .service-preparation,
+    .service-scope-showcase {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .service-bench { min-height: 0; aspect-ratio: 4 / 3; }
+}

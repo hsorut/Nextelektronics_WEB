@@ -1,0 +1,80 @@
+@page "/hizmetler/{tur}"
+@model HizmetModel
+@{ ViewData["Title"] = Model.Service.Title; }
+<nav class="breadcrumbs" aria-label="Sayfa yolu">
+    <a asp-page="/Index">Ana sayfa</a><span aria-hidden="true">/</span><span aria-current="page">@Model.Service.Title</span>
+</nav>
+<section class="sub-hero @Model.Service.Theme with-product">
+    <div>
+        <h1>@Model.Service.Title</h1>
+        <p>@Model.Service.Description</p>
+        <a asp-page="/Basvuru" asp-route-tur="@Model.Device" class="button @(Model.IsDrone ? "lime" : "primary")">Servis Kaydı Oluştur <span aria-hidden="true">↗</span></a>
+    </div>
+    <img src="@(Model.IsDrone ? "~/images/drone-servis.jpg" : "~/images/robot-supurge-servis.jpg")"
+         asp-append-version="true" width="591" height="565" fetchpriority="high"
+         alt="@(Model.IsDrone ? "Çam yeşili stüdyo zemininde kolları açık, metal gövdeli katlanır drone" : "Adaçayı yeşili stüdyo zemininde yuvarlak, koyu renk robot süpürge")" />
+</section>
+<nav class="service-section-menu" aria-label="Hizmet sayfası bölümleri">
+    <a href="#servis-kapsami">Hizmet kapsamı</a>
+    @if (Model.IsDrone)
+    {
+        <a href="#dji-model-bul">Modelini bul</a>
+    }
+    <a href="#servis-adimlari">Servis adımları</a>
+    <a href="#basvuru-hazirligi">Başvuru hazırlığı</a>
+</nav>
+<section class="section" id="servis-kapsami" aria-labelledby="scope-title">
+    <div class="section-heading">
+        <h2 id="scope-title">Hizmet kapsamı</h2>
+        <a class="text-link" href="#basvuru-hazirligi">Başvuru hazırlığına geç <span aria-hidden="true">↓</span></a>
+    </div>
+    <div class="@(Model.IsDrone ? "service-scope-showcase" : null)">
+        @if (Model.IsDrone)
+        {
+            <figure class="service-bench">
+                <img src="~/images/drone-teknik-inceleme.jpg" asp-append-version="true" width="1080" height="810"
+                     alt="Yeşil çalışma matı üzerinde kamera drone’u ve hassas el aletleri" loading="lazy" decoding="async" />
+                <figcaption>Temsili atölye görseli</figcaption>
+            </figure>
+        }
+        <div class="repair-grid">
+            @foreach (var item in Model.Service.Items)
+            {
+                <article class="repair-card"><h3>@item.Name</h3><p>@item.Description</p></article>
+            }
+        </div>
+    </div>
+</section>
+@if (Model.IsDrone)
+{
+    <partial name="_DjiModelFinder" />
+}
+<partial name="_ServiceJourney" model="Model.Device" />
+<section class="section section-line service-preparation" id="basvuru-hazirligi" aria-labelledby="preparation-title">
+    <div class="service-preparation-copy">
+        <h2 id="preparation-title">Başvurunuzu hazırlayın</h2>
+        <p>Formdaki arıza açıklamasını yazarken bu ayrıntılardan yararlanabilirsiniz.</p>
+        <ul class="service-preparation-list">
+            @foreach (var item in Model.Service.Preparation)
+            {
+                <li>
+                    <h3>@item.Name</h3>
+                    <p>@item.Description</p>
+                </li>
+            }
+        </ul>
+    </div>
+    <aside class="service-report-example" aria-labelledby="report-example-title">
+        <h3 id="report-example-title">Örnek arıza açıklaması</h3>
+        <blockquote>@Model.Service.ExampleReport</blockquote>
+        <p>Bu örnekteki gibi cihazın ne yaptığını ve sorunun ne zaman başladığını kendi gözlemlerinizle anlatabilirsiniz.</p>
+        <a asp-page="/Basvuru" asp-route-tur="@Model.Device" class="button primary">Servis Kaydı Oluştur <span aria-hidden="true">↗</span></a>
+    </aside>
+</section>
+<section class="feature sand section service-delivery" aria-labelledby="service-delivery-title">
+    <div>
+        <h2 id="service-delivery-title">Cihazınızı nasıl teslim edebilirsiniz?</h2>
+        <p>Servis noktasına getirin veya kargo bilgilerini ekibimizden alın.</p>
+        <a asp-page="/Iletisim" asp-fragment="teslim" class="text-link">Teslim seçeneklerini gör <span aria-hidden="true">→</span></a>
+    </div>
+</section>

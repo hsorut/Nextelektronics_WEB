@@ -1,0 +1,36 @@
+<section class="section model-finder" id="dji-model-bul" aria-labelledby="model-finder-title" data-model-finder>
+    <div class="model-finder-intro">
+        <h2 id="model-finder-title">DJI modelinizi bulun</h2>
+        <p>Bir model seçtiğinizde başvuru formundaki model alanı doldurulur. Servis kapsamını ekibimiz başvurunuz üzerinden değerlendirir.</p>
+
+        <div class="model-finder-search" data-model-search hidden>
+            <label for="dji-model-ara">Model veya seri ara</label>
+            <input type="search" id="dji-model-ara" placeholder="Örn. Mini 4 Pro" autocomplete="off"
+                   maxlength="80" aria-controls="dji-model-sonuclari" />
+            <p class="model-search-feedback" role="status" data-model-feedback></p>
+        </div>
+
+        <a class="text-link model-manual-link" asp-page="/Basvuru" asp-route-tur="dji-drone">
+            Modelimi elle gireceğim <span aria-hidden="true">→</span>
+        </a>
+    </div>
+
+    <div class="model-finder-results" id="dji-model-sonuclari">
+        <p class="model-finder-empty" data-model-empty hidden>Farklı bir model adı ya da seri ile arayın. Formda model adınızı doğrudan da girebilirsiniz.</p>
+        @foreach (var series in DeviceCatalog.DjiDrones)
+        {
+            <details class="model-series" data-model-series="@series.Name">
+                <summary>@series.Name <span aria-hidden="true"></span></summary>
+                <ul class="model-options" role="list">
+                    @foreach (var modelName in series.Models)
+                    {
+                        <li data-model-option="@modelName">
+                            <a asp-page="/Basvuru" asp-route-tur="dji-drone" asp-route-cihazModeli="@modelName"
+                               aria-label="@modelName için başvuru aç">@modelName</a>
+                        </li>
+                    }
+                </ul>
+            </details>
+        }
+    </div>
+</section>

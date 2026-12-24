@@ -1,0 +1,7 @@
+bin/
+obj/
+App_Data/
+Yayin/
+*.sqlite3
+*.sqlite3-*
+appsettings.Local.json

@@ -1,0 +1,249 @@
+@page "/servis-basvurusu"
+@model BasvuruModel
+@inject IOptions<SiteInfo> Site
+@{
+    ViewData["Title"] = "Servis Kaydı Oluştur";
+    var hasMap = Site.Value.DirectionsLink is not null || Site.Value.MapEmbedLink is not null;
+    bool Invalid(string field) => ViewData.ModelState.TryGetValue(field, out var entry) && entry.Errors.Count > 0;
+}
+
+<div class="portal-page">
+    <nav class="breadcrumbs" aria-label="Sayfa yolu">
+        <a asp-page="/Index">Ana sayfa</a><span aria-hidden="true">/</span><span aria-current="page">Servis başvurusu</span>
+    </nav>
+    @if (Model.Receipt is { } receipt)
+    {
+        var trackingHref = $"{Url.Page("/Takip")}#{receipt.TrackingToken}";
+        <section class="panel portal-panel portal-receipt" aria-labelledby="receipt-title">
+            <span class="portal-receipt-icon" aria-hidden="true">✓</span>
+            <h1 id="receipt-title">Başvurunuz alındı</h1>
+            <dl class="portal-reference">
+                <dt>Başvuru numarası</dt>
+                <dd>@receipt.Reference</dd>
+            </dl>
+
+            <p>Başvurunuz servis ekibine otomatik iletilir. Cihazınızı teslim aldığımızda servis kaydınız açılır. Durumu, varsa tahmini teslim tarihini ve kargo bilgilerini aynı bağlantıdan izleyebilirsiniz.</p>
+            <div class="portal-delivery-note">
+                @if (receipt.ArrivalMethod == ArrivalMethod.Cargo)
+                {
+                    <h2>Kargoyla gönderim</h2>
+                    @if (Model.ShowDhlCode && Site.Value.DhlCargoCode is { } dhlCode)
+                    {
+                        <partial name="_DhlCargoNumber" model="@dhlCode" />
+                    }
+                    else
+                    {
+                        <p>Gönderim bilgileri için servis ekibimiz telefon veya WhatsApp üzerinden sizinle iletişime geçecek.</p>
+                    }
+                    <p>Cihazı gönderdiğinizde kargo firmasının verdiği takip numarasını bu başvurunun takip ekranına ekleyebilirsiniz.</p>
+                    @if (hasMap)
+                    {
+                        <a asp-page="/Iletisim" asp-fragment="konum" class="text-link">Servis adresi ve harita <span aria-hidden="true">→</span></a>
+                    }
+                }
+                else
+                {
+                    <h2>Servise elden teslim</h2>
+                    <p>Teslim bilgilerine bakın. Servis noktasına geldiğinizde başvuru numaranızı paylaşın.</p>
+                    <a asp-page="/Iletisim" asp-fragment="teslim" class="text-link">Servis adresi ve teslim bilgileri <span aria-hidden="true">→</span></a>
+                }
+            </div>
+            <div class="actions portal-actions">
+                <a class="button primary" href="@trackingHref" id="tracking-link">Servis Durumunu Aç <span aria-hidden="true">→</span></a>
+                <button class="button outline" type="button" data-copy-target="tracking-link" hidden>Bağlantıyı Kopyala</button>
+            </div>
+            <p class="help" id="copy-feedback" role="status">Takip bağlantınızı saklayın ve başkalarıyla paylaşmayın. Başvuru numarası tek başına takip ekranını açmaz.</p>
+        </section>
+    }
+    else
+    {
+        <header class="portal-heading">
+            <h1>Servis kaydı oluştur</h1>
+            <p>Cihazınızın arızasını anlatın ve size uygun teslim yöntemini seçin.</p>
+        </header>
+
+        <div class="portal-layout">
+            <form method="post" class="panel portal-panel portal-form" enctype="multipart/form-data">
+                <input asp-for="RequestKey" type="hidden" />
+                <p class="help portal-form-key"><span aria-hidden="true">*</span> işaretli alanlar zorunludur.</p>
+                <div asp-validation-summary="ModelOnly" class="validation" role="alert"></div>
+                @if (Model.RequestAlreadyUsed)
+                {
+                    <a asp-page="/Basvuru" class="text-link portal-fresh-form">Yeni başvuru aç <span aria-hidden="true">→</span></a>
+                }
+
+                <fieldset class="portal-form-section">
+                    <legend>İletişim bilgileri</legend>
+                    <div class="field-grid">
+                        <div class="field">
+                            <label asp-for="Input.Name">Ad soyad <span class="portal-required" aria-hidden="true">*</span></label>
+                            <input asp-for="Input.Name" maxlength="120" autocomplete="name" required
+                                   aria-invalid="@(Invalid("Input.Name") ? "true" : null)" aria-describedby="name-error" />
+                            <span asp-validation-for="Input.Name" class="validation" id="name-error"></span>
+                        </div>
+                        <div class="field">
+                            <label asp-for="Input.Phone">Telefon <span class="portal-required" aria-hidden="true">*</span></label>
+                            <input asp-for="Input.Phone" type="tel" maxlength="40" autocomplete="tel" required
+                                   aria-invalid="@(Invalid("Input.Phone") ? "true" : null)" aria-describedby="phone-error" />
+                            <span asp-validation-for="Input.Phone" class="validation" id="phone-error"></span>
+                        </div>
+                        <div class="field full-width">
+                            <label asp-for="Input.Email">E-posta <span class="optional">(isteğe bağlı)</span></label>
+                            <input asp-for="Input.Email" type="email" maxlength="254" autocomplete="email"
+                                   aria-invalid="@(Invalid("Input.Email") ? "true" : null)" aria-describedby="email-error" />
+                            <span asp-validation-for="Input.Email" class="validation" id="email-error"></span>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset class="portal-form-section">
+                    <legend>Cihaz ve arıza</legend>
+                    <div class="field-grid">
+                        <div class="field full-width">
+                            <label asp-for="Input.DeviceType">Cihaz türü <span class="portal-required" aria-hidden="true">*</span></label>
+                            <select asp-for="Input.DeviceType" required data-device-select
+                                    aria-invalid="@(Invalid("Input.DeviceType") ? "true" : null)" aria-describedby="device-error">
+                                <option value="">Cihaz türünü seçin</option>
+                                <option value="1">DJI drone</option>
+                                <option value="2">Robot süpürge</option>
+                            </select>
+                            <span asp-validation-for="Input.DeviceType" class="validation" id="device-error"></span>
+                        </div>
+                        <div class="field">
+                            <label asp-for="Input.Brand">Marka <span class="portal-required" aria-hidden="true">*</span></label>
+                            <input asp-for="Input.Brand" maxlength="80" required data-device-brand
+                                   readonly="@(Model.Input.DeviceType == DeviceType.DjiDrone)"
+                                   aria-invalid="@(Invalid("Input.Brand") ? "true" : null)" aria-describedby="brand-error" />
+                            <span asp-validation-for="Input.Brand" class="validation" id="brand-error"></span>
+                        </div>
+                        <div class="field">
+                            <label asp-for="Input.Model">Model <span class="portal-required" aria-hidden="true">*</span></label>
+                            <input asp-for="Input.Model" maxlength="80" required data-device-model
+                                   list="@(Model.Input.DeviceType == DeviceType.DjiDrone ? "dji-modeller" : null)"
+                                   aria-invalid="@(Invalid("Input.Model") ? "true" : null)" aria-describedby="model-error" />
+                            <datalist id="dji-modeller">
+                                @foreach (var device in DeviceCatalog.DjiDrones.SelectMany(group => group.Models))
+                                {
+                                    <option value="@device"></option>
+                                }
+                            </datalist>
+                            <span asp-validation-for="Input.Model" class="validation" id="model-error"></span>
+                        </div>
+                        <div class="field full-width">
+                            <label asp-for="Input.SerialNumber">Seri numarası <span class="optional">(isteğe bağlı)</span></label>
+                            <input asp-for="Input.SerialNumber" maxlength="100" autocomplete="off" spellcheck="false"
+                                   aria-invalid="@(Invalid("Input.SerialNumber") ? "true" : null)" aria-describedby="serial-error" />
+                            <span asp-validation-for="Input.SerialNumber" class="validation" id="serial-error"></span>
+                        </div>
+                        <div class="field full-width">
+                            <label asp-for="Input.Complaint">Arıza açıklaması <span class="portal-required" aria-hidden="true">*</span></label>
+                            <textarea asp-for="Input.Complaint" rows="4" maxlength="2000" required
+                                      placeholder="Sorun ne zaman başladı? Varsa ekranda gördüğünüz uyarıyı yazın."
+                                      aria-invalid="@(Invalid("Input.Complaint") ? "true" : null)" aria-describedby="complaint-error"></textarea>
+                            <span asp-validation-for="Input.Complaint" class="validation" id="complaint-error"></span>
+                        </div>
+                        <div class="field full-width">
+                            <label asp-for="Photo">Arıza fotoğrafı <span class="optional">(isteğe bağlı)</span></label>
+                            <input asp-for="Photo" type="file" accept="image/jpeg,image/png"
+                                   aria-invalid="@(Invalid("Photo") ? "true" : null)" aria-describedby="photo-hint photo-error" />
+                            <p class="help" id="photo-hint">Bir JPEG veya PNG, en fazla 2 MB.</p>
+                            <button type="button" class="text-link portal-file-remove" data-clear-photo hidden>Fotoğrafı kaldır</button>
+                            <span asp-validation-for="Photo" class="validation" id="photo-error"></span>
+                            @if (!ViewData.ModelState.IsValid && Model.Photo is not null)
+                            {
+                                <p class="help">Başvurunuzu yeniden gönderirken fotoğrafı tekrar seçebilirsiniz.</p>
+                            }
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset class="portal-form-section" aria-describedby="arrival-error">
+                    <legend>Teslim yöntemi <span class="portal-required" aria-hidden="true">*</span></legend>
+                    <div class="method-grid portal-methods">
+                        <label for="arrival-counter">
+                            <input asp-for="Input.ArrivalMethod" id="arrival-counter" type="radio" value="1" required
+                                   aria-invalid="@(Invalid("Input.ArrivalMethod") ? "true" : null)" />
+                            <span><strong>Servise elden teslim</strong><small>Tokat Merkez</small></span>
+                        </label>
+                        <label for="arrival-cargo">
+                            <input asp-for="Input.ArrivalMethod" id="arrival-cargo" type="radio" value="2" required
+                                   aria-invalid="@(Invalid("Input.ArrivalMethod") ? "true" : null)" />
+                            <span><strong>Kargoyla gönderim</strong><small>Kargo firması seçin</small></span>
+                        </label>
+                    </div>
+                    <span asp-validation-for="Input.ArrivalMethod" class="validation" id="arrival-error"></span>
+                    @if (hasMap)
+                    {
+                        <a href="#konum" class="text-link portal-location-link">Servis adresini haritada gör <span aria-hidden="true">↘</span></a>
+                    }
+                    <div class="field-grid portal-cargo-fields" data-cargo-fields data-carrier-fields>
+                        @if (Site.Value.DhlCargoCode is not null)
+                        {
+                            <fieldset class="full-width portal-carrier-choice">
+                                <legend>Kargo firması</legend>
+                                <div class="method-grid portal-methods">
+                                    <label for="application-dhl">
+                                        <input asp-for="Input.UseDhl" type="radio" id="application-dhl" value="true" data-dhl-carrier />
+                                        <span><strong>DHL Kargo</strong><small>Gönderim kodu başvurudan sonra gösterilir.</small></span>
+                                    </label>
+                                    <label for="application-other-carrier">
+                                        <input asp-for="Input.UseDhl" type="radio" id="application-other-carrier" value="false" />
+                                        <span><strong>Başka kargo firması</strong><small>Firma adını elle girin.</small></span>
+                                    </label>
+                                </div>
+                                <span asp-validation-for="Input.UseDhl" class="validation"></span>
+                            </fieldset>
+                        }
+                        <div class="field" data-manual-carrier>
+                            <label asp-for="Input.InboundCarrier">Kargo firması</label>
+                            <input asp-for="Input.InboundCarrier" maxlength="80"
+                                   aria-invalid="@(Invalid("Input.InboundCarrier") ? "true" : null)" aria-describedby="carrier-error" />
+                            <span asp-validation-for="Input.InboundCarrier" class="validation" id="carrier-error"></span>
+                        </div>
+                        <div class="field portal-shipment-tracking">
+                            <label asp-for="Input.InboundTracking">Kargo takip numarası <span class="optional">(isteğe bağlı)</span></label>
+                            <input asp-for="Input.InboundTracking" maxlength="100" spellcheck="false"
+                                   aria-invalid="@(Invalid("Input.InboundTracking") ? "true" : null)" aria-describedby="tracking-hint tracking-error" />
+                            <p class="help" id="tracking-hint">Kargo firmasının size verdiği numarayı şimdi veya servis takibinden girin.</p>
+                            <span asp-validation-for="Input.InboundTracking" class="validation" id="tracking-error"></span>
+                        </div>
+                    </div>
+                </fieldset>
+                <div class="portal-form-end">
+                    <div class="portal-privacy-note">
+                        <p class="help">İletişim bilgilerinizi başvuruyu değerlendirmek ve servis sürecinde size ulaşmak için kullanırız.</p>
+                        @if (Site.Value.PrivacyNoticeLink is { } privacyNotice)
+                        {
+                            <a href="@privacyNotice" class="text-link">Kişisel veri aydınlatma metni</a>
+                        }
+                    </div>
+                    <button class="button primary" type="submit">Başvuruyu Gönder <span aria-hidden="true">→</span></button>
+                </div>
+            </form>
+
+            <aside class="portal-aside">
+                <section class="portal-aside-panel portal-aside-dark">
+                    <h2>Başvurudan sonra</h2>
+                    <ol class="portal-next-steps">
+                        <li>Başvuru numaranızı ve kişisel takip bağlantınızı saklayın.</li>
+                        <li>Cihazınızı elden getirin veya ekibin ilettiği bilgilerle kargolayın.</li>
+                        <li>Servis durumunuzu kişisel bağlantıdan takip edin.</li>
+                    </ol>
+                </section>
+                @if (hasMap)
+                {
+                    <partial name="_ServiceMap" model="@Site.Value" />
+                }
+                else
+                {
+                    <section class="portal-aside-panel portal-aside-sand">
+                        <h2>Teslim bilgileri</h2>
+                        <p>Servise gelmeden veya cihazı göndermeden önce teslim seçeneklerine bakın.</p>
+                        <a asp-page="/Iletisim" asp-fragment="teslim" class="text-link">Teslim seçenekleri <span aria-hidden="true">→</span></a>
+                    </section>
+                }
+                <a asp-page="/Takip" class="text-link">Mevcut başvurumu takip et <span aria-hidden="true">→</span></a>
+            </aside>
+        </div>
+    }
+</div>

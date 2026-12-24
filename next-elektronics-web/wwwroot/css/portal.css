@@ -1,0 +1,499 @@
+.portal-page {
+    width: min(100%, 1120px);
+    margin-inline: auto;
+    padding-bottom: clamp(12px, 3vw, 36px);
+}
+
+.portal-heading {
+    margin-block: clamp(24px, 4vw, 54px) clamp(19px, 3vw, 35px);
+}
+
+.portal-heading h1,
+.portal-receipt h1 {
+    font-size: clamp(2.15rem, 5.6vw, 4.15rem);
+    letter-spacing: -.055em;
+    overflow-wrap: anywhere;
+}
+
+.portal-heading p {
+    max-width: 60ch;
+    margin-top: .7rem;
+    font-size: clamp(1rem, 1.6vw, 1.17rem);
+}
+
+.portal-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 2.15fr) minmax(225px, 1fr);
+    align-items: start;
+    gap: clamp(14px, 2.4vw, 28px);
+}
+
+.portal-panel {
+    min-width: 0;
+    padding: clamp(16px, 3vw, 36px);
+    box-shadow: 0 5px 20px rgb(20 43 34 / .04);
+}
+
+.portal-form-key {
+    margin-bottom: 1.35rem;
+}
+
+.portal-fresh-form {
+    margin-bottom: 1.2rem;
+}
+
+.portal-form-section legend {
+    width: 100%;
+    margin-bottom: .95rem;
+    font-size: clamp(1.2rem, 2.4vw, 1.6rem);
+    letter-spacing: -.03em;
+}
+
+.portal-form-section + .portal-form-section {
+    margin-top: 1.6rem;
+}
+
+.portal-form-section + .portal-form-section legend {
+    padding-top: 1.3rem;
+}
+
+.portal-page .field-grid {
+    gap: .85rem 1rem;
+}
+
+.portal-page .field {
+    align-content: start;
+}
+
+.portal-page .field :where(input, select, textarea) {
+    min-width: 0;
+    background: var(--white);
+}
+
+.portal-page .field :where(input, select, textarea)::placeholder {
+    color: var(--muted);
+    opacity: 1;
+}
+
+.portal-page .field input[readonly] {
+    background: var(--sage);
+}
+
+.portal-page .field input[type="file"] {
+    max-width: 100%;
+    overflow: hidden;
+    border-style: dashed;
+    padding: 8px;
+    background: var(--paper);
+}
+
+.portal-page input[type="file"]::file-selector-button {
+    margin-right: .6rem;
+    padding: .4rem .65rem;
+    border: 0;
+    border-radius: 6px;
+    background: var(--sage);
+    color: var(--ink);
+    font: inherit;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.portal-required {
+    color: var(--forest);
+}
+
+.portal-page .validation-summary-errors {
+    margin-block: 0 1rem;
+    padding: .65rem .9rem;
+    border: 1px solid #e4c2bc;
+    border-radius: 8px;
+    background: #fff3ef;
+}
+
+.portal-page .validation-summary-errors ul {
+    margin: 0;
+    padding-left: 1.1rem;
+}
+
+.portal-page .field-validation-error {
+    display: block;
+}
+
+.portal-page .field :is(input, select, textarea)[aria-invalid="true"] {
+    border-color: var(--danger);
+}
+
+.portal-page button:is(.portal-file-remove, .portal-copy-inline) {
+    justify-self: start;
+    padding-block: .25rem;
+}
+
+.portal-methods label {
+    min-width: 0;
+    min-height: 66px;
+    gap: .6rem;
+    padding: .55rem .7rem;
+    cursor: pointer;
+}
+
+.portal-methods label strong,
+.portal-methods label small {
+    display: block;
+}
+
+.portal-methods label small {
+    margin-top: .08rem;
+    color: var(--muted);
+    font-size: .81rem;
+    font-weight: 500;
+}
+
+.portal-methods + .field-validation-error {
+    margin-top: .45rem;
+}
+
+.portal-location-link { margin-top: .72rem; }
+
+.portal-cargo-fields {
+    margin-top: .85rem;
+    padding: .85rem;
+    border-radius: 10px;
+    background: var(--paper);
+}
+
+.portal-form:not(:has(#arrival-cargo:checked)) .portal-cargo-fields {
+    display: none;
+}
+
+.portal-carrier-choice legend {
+    margin-bottom: .5rem;
+    font-size: 1rem;
+    letter-spacing: normal;
+}
+
+[data-carrier-fields]:has([data-dhl-carrier]:checked) [data-manual-carrier] {
+    display: none;
+}
+
+[data-carrier-fields]:has([data-dhl-carrier]:checked) .portal-shipment-tracking {
+    grid-column: 1 / -1;
+}
+
+.portal-form-end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem 1rem;
+    margin-top: 1.5rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--border);
+}
+
+.portal-form-end p {
+    max-width: 39ch;
+}
+
+.portal-privacy-note a { margin-top: .35rem; font-size: .88rem; }
+
+.portal-aside {
+    display: grid;
+    min-width: 0;
+    gap: .8rem;
+}
+
+.portal-aside > a {
+    justify-self: start;
+    padding: .45rem .15rem;
+}
+
+.portal-aside .contact-map {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+    margin: 0;
+    padding: clamp(13px, 1.6vw, 20px);
+}
+
+.portal-aside .contact-map h2 { font-size: clamp(1.1rem, 2vw, 1.35rem); }
+.portal-aside .contact-map .button { margin-top: 12px; }
+.portal-aside .contact-map-frame { height: 230px; }
+
+.portal-aside-panel,
+.portal-delivery-note {
+    padding: clamp(16px, 2.6vw, 27px);
+    border-radius: 14px;
+}
+
+.portal-aside-panel h2,
+.portal-delivery-note h2 {
+    font-size: clamp(1.16rem, 2vw, 1.36rem);
+}
+
+.portal-aside-panel p,
+.portal-delivery-note p {
+    margin-top: .5rem;
+}
+
+.portal-aside-panel > a,
+.portal-delivery-note > a {
+    margin-top: .75rem;
+}
+
+.portal-aside-dark {
+    background: var(--pine);
+    color: var(--paper);
+}
+
+.portal-aside-sand,
+.portal-delivery-note {
+    background: var(--sand);
+}
+
+.portal-next-steps {
+    display: grid;
+    gap: .85rem;
+    margin: 1rem 0 0;
+    padding-left: 1.2rem;
+    color: #dbe6d9;
+}
+
+.portal-next-steps li {
+    padding-left: .2rem;
+}
+
+.portal-next-steps li::marker {
+    color: var(--lime);
+    font-weight: 750;
+}
+
+.portal-receipt {
+    max-width: 760px;
+    margin: clamp(20px, 5vw, 62px) auto 0;
+}
+
+.portal-receipt h1 {
+    font-size: clamp(2rem, 5vw, 3.35rem);
+}
+
+.portal-receipt-icon {
+    display: grid;
+    width: 3rem;
+    height: 3rem;
+    place-items: center;
+    margin-bottom: 1rem;
+    border-radius: 50%;
+    background: var(--lime);
+    color: var(--pine);
+    font-size: 1.35rem;
+    font-weight: 800;
+}
+
+.portal-reference {
+    margin-block: .9rem 1.35rem;
+}
+
+.portal-reference dd {
+    font-size: clamp(1.13rem, 4.5vw, 1.62rem);
+    font-variant-numeric: tabular-nums;
+}
+
+.portal-actions {
+    margin-top: clamp(16px, 2.9vw, 27px);
+}
+
+.portal-receipt #copy-feedback {
+    margin-top: .8rem;
+}
+
+.portal-tracking-layout {
+    max-width: 950px;
+}
+
+.portal-tracking-form .button,
+.portal-tracking-shipping form .button {
+    margin-top: 1rem;
+}
+
+.portal-tracking-result {
+    max-width: 920px;
+}
+
+.portal-current-status {
+    padding: clamp(17px, 3vw, 30px);
+    border-radius: 12px;
+    background: var(--sage);
+}
+
+.portal-current-status h2 {
+    margin-block: .25rem .48rem;
+    font-size: clamp(1.45rem, 4vw, 2.55rem);
+}
+
+.portal-status-label {
+    font-size: .86rem;
+    font-weight: 700;
+}
+
+.portal-status-cancelled {
+    background: var(--sand);
+}
+
+.portal-status-cancelled a {
+    margin-top: .65rem;
+}
+
+.portal-tracking-meta {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .65rem 1rem;
+    margin-block: 1.2rem;
+}
+
+.portal-tracking-meta dt,
+.portal-parcel dt {
+    margin-bottom: .12rem;
+}
+
+.portal-timeline {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0 0 1.4rem;
+    padding-left: 0;
+    list-style: none;
+}
+
+.portal-timeline li {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: .4rem;
+    padding-right: .3rem;
+    color: var(--muted);
+    font-size: clamp(.72rem, 1.6vw, .91rem);
+    font-weight: 600;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.portal-timeline li:not(:last-child)::before {
+    position: absolute;
+    inset: .63rem 0 auto .9rem;
+    height: 2px;
+    background: var(--border);
+    content: "";
+}
+
+.portal-timeline li.complete::before {
+    background: var(--forest);
+}
+
+.portal-timeline li span {
+    z-index: 0;
+    display: grid;
+    width: 1.38rem;
+    height: 1.38rem;
+    place-items: center;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--white);
+    font-size: .78rem;
+}
+
+.portal-timeline li.complete span {
+    border-color: var(--forest);
+    background: var(--forest);
+    color: var(--paper);
+}
+
+.portal-timeline li.current {
+    color: var(--ink);
+    font-weight: 760;
+}
+
+.portal-timeline li.current span {
+    border: .34rem solid var(--forest);
+    background: var(--lime);
+}
+
+.portal-tracking-shipping {
+    margin-top: 1.25rem;
+    padding-top: 1.15rem;
+    border-top: 1px solid var(--border);
+}
+
+.portal-tracking-shipping > .help {
+    margin-top: .4rem;
+}
+
+.portal-tracking-shipping form {
+    margin-top: .9rem;
+}
+
+.portal-cargo-notice {
+    margin-top: .75rem;
+    padding: .55rem .75rem;
+    border-radius: 8px;
+    background: var(--sage);
+    color: var(--forest);
+}
+
+.portal-parcel {
+    padding: .85rem 1rem;
+    border-radius: 10px;
+    background: var(--paper);
+}
+
+.portal-parcel dl {
+    margin-block: .65rem;
+}
+
+.portal-parcel dd + dt {
+    margin-top: .4rem;
+}
+
+.portal-tracking-number {
+    font-variant-numeric: tabular-nums;
+    user-select: text;
+}
+
+.portal-dhl-number {
+    width: fit-content;
+    max-width: 100%;
+    margin: .85rem 0;
+    padding: .6rem .95rem;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--white);
+}
+
+.portal-dhl-number dd {
+    font-size: 1.1rem;
+}
+
+.portal-dhl-number dl {
+    margin: 0;
+}
+
+.portal-dhl-number [role="status"]:empty,
+.portal-tracking-shipping [role="status"]:empty {
+    display: none;
+}
+
+@media (max-width: 760px) {
+    .portal-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 510px) {
+    .portal-tracking-meta {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .portal-actions .button,
+    .portal-actions form,
+    .portal-form-end .button {
+        width: 100%;
+    }
+}

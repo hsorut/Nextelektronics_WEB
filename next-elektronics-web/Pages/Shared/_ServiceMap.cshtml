@@ -1,0 +1,29 @@
+@model SiteInfo
+@{
+    var directions = Model.DirectionsLink;
+    var mapEmbed = Model.MapEmbedLink;
+}
+
+@if (directions is not null || mapEmbed is not null)
+{
+    <section class="section panel contact-map" id="konum" aria-labelledby="contact-map-title">
+        <div class="contact-map-copy">
+            <h2 id="contact-map-title">Servis konumu</h2>
+            @if (!string.IsNullOrWhiteSpace(Model.Address))
+            {
+                <address>@Model.Address</address>
+            }
+            @if (directions is not null)
+            {
+                <a class="button primary" href="@directions" target="_blank" rel="noopener noreferrer">
+                    Google Haritalar’da yol tarifi al <span aria-hidden="true">↗</span>
+                </a>
+            }
+        </div>
+        @if (mapEmbed is not null)
+        {
+            <iframe class="contact-map-frame" src="@mapEmbed" title="@Model.BusinessName servis adresinin Google Haritalar görünümü"
+                    loading="lazy" referrerpolicy="no-referrer" allowfullscreen></iframe>
+        }
+    </section>
+}

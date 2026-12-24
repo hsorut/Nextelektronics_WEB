@@ -1,0 +1,12 @@
+@model string
+
+<div class="portal-dhl-number">
+    <dl>
+        <dt>DHL Kargo gönderim kodu</dt>
+        <dd id="dhl-cargo-code" class="portal-tracking-number">@Model</dd>
+    </dl>
+    <p class="help">Cihazınızı bize göndermek için bu kodu DHL Kargo şubesine verin.</p>
+    <button type="button" class="text-link" data-copy-target="dhl-cargo-code"
+            data-copy-feedback="dhl-cargo-copy-feedback" data-copy-label="Gönderim kodu" hidden>Kodu kopyala</button>
+    <p class="help" id="dhl-cargo-copy-feedback" role="status"></p>
+</div>

@@ -1,0 +1,76 @@
+@inject IOptions<SiteInfo> Site
+@{
+    var name = Site.Value.BusinessName;
+    var page = (string?)ViewContext.RouteData.Values["page"];
+    var service = (string?)ViewContext.RouteData.Values["tur"];
+    var isHome = page == "/Index";
+    var title = ViewData["Title"] as string;
+}
+<!doctype html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#fffcf4" />
+    <meta name="description" content="@name · DJI drone ve robot süpürge arıza tespiti, bakım ve onarım." />
+    <title>@(title is null ? name : $"{title} | {name}")</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/footer.css" asp-append-version="true" />
+    @if (page is "/Basvuru" or "/Takip")
+    {
+        <link rel="stylesheet" href="~/css/portal.css" asp-append-version="true" />
+    }
+    else if (page == "/Hizmet")
+    {
+        <link rel="stylesheet" href="~/css/services.css" asp-append-version="true" />
+        <link rel="stylesheet" href="~/css/service-journey.css" asp-append-version="true" />
+        if (service == "dji-drone")
+        {
+            <link rel="stylesheet" href="~/css/model-finder.css" asp-append-version="true" />
+            <script src="~/js/model-finder.js" asp-append-version="true" defer></script>
+        }
+    }
+    else if (page == "/Iletisim")
+    {
+        <link rel="stylesheet" href="~/css/delivery.css" asp-append-version="true" />
+    }
+    else if (isHome)
+    {
+        <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+        <script src="~/js/home.js" asp-append-version="true" defer></script>
+    }
+    <script src="~/js/site.js" asp-append-version="true" defer></script>
+</head>
+<body>
+    <a class="skip-link" href="#icerik">İçeriğe geç</a>
+    <header class="shell site-header">
+        <a asp-page="/Index" class="wordmark" aria-label="@name ana sayfa">@name<span aria-hidden="true"></span></a>
+        <nav class="main-nav" aria-label="Ana menü">
+            <a asp-page="/Hizmet" asp-route-tur="dji-drone" aria-current="@(service == "dji-drone" ? "page" : null)">DJI Drone Servisi</a>
+            <a asp-page="/Hizmet" asp-route-tur="robot-supurge" aria-current="@(service == "robot-supurge" ? "page" : null)">Robot Süpürge Servisi</a>
+            <a asp-page="/Iletisim" aria-current="@(page == "/Iletisim" ? "page" : null)">İletişim</a>
+        </nav>
+        <div class="header-actions">
+            @if (!isHome && page != "/Basvuru")
+            {
+                <a asp-page="/Basvuru" class="button header-create">Servis Kaydı Oluştur</a>
+            }
+            <a asp-page="/Takip" class="button outline header-track" aria-current="@(page == "/Takip" ? "page" : null)">Servis Takibi <span aria-hidden="true">↗</span></a>
+        </div>
+        <details class="mobile-nav">
+            <summary>Menü <span class="menu-mark" aria-hidden="true"></span></summary>
+            <nav aria-label="Mobil menü">
+                <a asp-page="/Hizmet" asp-route-tur="dji-drone">DJI Drone Servisi</a>
+                <a asp-page="/Hizmet" asp-route-tur="robot-supurge">Robot Süpürge Servisi</a>
+                <a asp-page="/Iletisim">İletişim ve Teslim</a>
+                <a asp-page="/Basvuru">Servis Kaydı Oluştur</a>
+                <a asp-page="/Takip">Servis Takibi</a>
+            </nav>
+        </details>
+    </header>
+
+    <main class="shell" id="icerik">@RenderBody()</main>
+
+    <partial name="_SiteFooter" />
+</body>
+</html>
